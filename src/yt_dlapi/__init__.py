@@ -1,18 +1,23 @@
 # TODO: Validate
 """Contains the YTDLAPI class."""
 
+from __future__ import annotations
+
 import json
-import time
-from datetime import datetime
 from logging import NullHandler, getLogger
-from typing import Any
+from time import monotonic
 
 from yt_dlp import YoutubeDL
-from yt_dlp.networking import Request
+from yt_dlp.utils import DownloadError
 
 from yt_dlapi.channel import Channel
 from yt_dlapi.channel_playlists import ChannelPlaylists
 from yt_dlapi.channel_releases import ChannelReleases
+from yt_dlapi.exceptions import (
+    ExtractionError,
+    NoContentError,
+    ResourceNotFoundError,
+)
 from yt_dlapi.playlist import Playlist
 from yt_dlapi.playlist_videos import PlaylistVideos
 from yt_dlapi.video import Video
@@ -21,11 +26,18 @@ logger = getLogger(__name__)
 logger.addHandler(NullHandler())
 
 
+# TODO: Validate
 class YTDLAPI:
-    """YouTube API wrapper."""
+    """YouTube API wrapper, built on yt-dlp."""
 
+    # TODO: Validate
     def __init__(self) -> None:
-        """Initialize the YTDLAPI client."""
+        """Initializes the YTDLAPI client.
+
+        The client holds one attribute per endpoint, so `client.video(id)` looks
+        a video up and `client.video.download(id)` and `client.video.load(data)`
+        are the halves of it.
+        """
         self.channel = Channel(self)
         self.channel_playlists = ChannelPlaylists(self)
         self.channel_releases = ChannelReleases(self)
@@ -33,66 +45,51 @@ class YTDLAPI:
         self.playlist_videos = PlaylistVideos(self)
         self.video = Video(self)
 
-        super().__init__()
-
+    # TODO: Validate
     def download(
         self,
         url: str,
-        *,
         log_id: str,
+        *,
         process: bool = False,
         extract_flat: bool = False,
-    ) -> dict[str, Any]:
-        """Make a request to yt-dlp with the given URL and options."""
-        operation = f"{url} ({log_id}, extract_flat={extract_flat}, process={process})"
-        logger.debug("Downloading: %s", operation)
-        start = time.monotonic()
+    ) -> str:
+        """Extracts a URL with yt-dlp and returns the JSON it answered with.
 
-        # extract_flat determines how deep information should be downloaded. If True
-        # when downloading something like a playlist only basic information about the
-        # episodes will be downloaded, when False full information about each episode
-        # will be downloaded.
+        Args:
+            url: The page to extract.
+            log_id: What this download is named by in the log.
+            process: Whether child information is resolved into real values
+                instead of being left as generators.
+            extract_flat: Whether a listing page gives only the basics about
+                each of its children instead of downloading each of them in
+                full.
 
-        # YoutubeDL will modify params, so pass a fresh dict each time.
-        with YoutubeDL({"extract_flat": extract_flat}) as ytdl:
-            # Process determines whether or not child information is a generator
-            # object or the actual information.
-            raw_json = ytdl.extract_info(url, download=False, process=process)
-            sanitized = ytdl.sanitize_info(raw_json)
+        Returns:
+            The extracted information as JSON text, sanitized the way yt-dlp
+            sanitizes it for `--dump-json`.
 
-            if sanitized is None:
-                msg = f"yt-dlp returned no data for {url}"
-                raise ValueError(msg)
+        Raises:
+            ResourceNotFoundError: If YouTube has nothing under the URL.
+            ExtractionError: If yt-dlp failed for any other reason.
+            NoContentError: If yt-dlp extracted nothing at all from the URL.
+        """
+        logger.debug("Downloading: %s", log_id)
+        start = monotonic()
+        try:
+            # YoutubeDL edits the options it is given, so it gets a fresh dict.
+            with YoutubeDL({"extract_flat": extract_flat}) as ytdl:
+                extracted = ytdl.extract_info(url, download=False, process=process)
+                sanitized = ytdl.sanitize_info(extracted)
+        except DownloadError as err:
+            message = str(err)
+            missing = ("does not exist", "unavailable", "not found")
+            if any(marker in message for marker in missing):
+                raise ResourceNotFoundError(url, message) from err
+            raise ExtractionError(url, message) from err
 
-            output: dict[str, Any] = dict(sanitized)
-            logger.debug("Downloaded %s (%.4f s)", operation, time.monotonic() - start)
-            return output
+        if sanitized is None:
+            raise NoContentError(url)
 
-    def download_html(self, url: str) -> str:
-        """Download the raw HTML of a URL using yt-dlp's HTTP layer."""
-        operation = f"HTML {url}"
-        logger.debug("Downloading: %s", operation)
-        start = time.monotonic()
-
-        with YoutubeDL({"quiet": True}) as ytdl:
-            response = ytdl.urlopen(url)
-            html = response.read().decode("utf-8", "replace")
-            logger.debug("Downloaded %s (%.4f s)", operation, time.monotonic() - start)
-            return html
-
-    def download_json(self, url: str, payload: dict[str, Any]) -> dict[str, Any]:
-        """POSTs a JSON payload to a URL and returns the decoded JSON response."""
-        operation = f"JSON {url}"
-        logger.debug("Downloading: %s", operation)
-        start = time.monotonic()
-
-        with YoutubeDL({"quiet": True}) as ytdl:
-            request = Request(
-                url,
-                data=json.dumps(payload).encode(),
-                headers={"Content-Type": "application/json"},
-            )
-            response = ytdl.urlopen(request)
-            result = json.loads(response.read().decode("utf-8", "replace"))
-            logger.debug("Downloaded %s (%.4f s)", operation, time.monotonic() - start)
-            return result
+        logger.debug("Downloaded %s (%.4f s)", log_id, monotonic() - start)
+        return json.dumps(sanitized)

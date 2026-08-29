@@ -1,76 +1,42 @@
-# ruff: noqa: D100, D101, D102, TC001, TC002, TC003
-from good_ass_pydantic_integrator import GAPIBaseModel
-from pydantic import AwareDatetime, ConfigDict, Field
+"""ChannelReleasesModel, strict to a type checker, all-optional at runtime.
+
+A type checker reads the strict model, so every field carries the type and
+the requiredness the schema recorded. At runtime the all-optional copy is imported
+instead, so a response that has drifted still parses and a field the data is
+missing is None despite what its type hint says.
+"""
+
+from typing import TYPE_CHECKING
+
+from good_ass_pydantic_integrator import load
+
+from .optional_models import ChannelReleasesModel as OptionalModel
+from .strict_models import ChannelReleasesModel as StrictModel
+
+if TYPE_CHECKING:
+    from .strict_models import (
+        ChannelReleasesModel,
+        Entry,
+        FieldVersion,
+        Thumbnail,
+    )
+else:
+    from .optional_models import (
+        ChannelReleasesModel,
+        Entry,
+        FieldVersion,
+        Thumbnail,
+    )
+
+__all__ = [
+    "ChannelReleasesModel",
+    "Entry",
+    "FieldVersion",
+    "Thumbnail",
+    "model_validate_json",
+]
 
 
-class Thumbnail(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    url: str
-    height: int | None = None
-    width: int | None = None
-    preference: int | None = None
-    id: str
-    resolution: str | None = None
-
-
-class Entry(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    ie_key: str
-    id: str
-    title: str
-    field_type: str = Field(..., alias="_type")
-    url: str
-    field__x_forwarded_for_ip: None = Field(..., alias="__x_forwarded_for_ip")
-
-
-class FieldVersion(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    version: str
-    current_git_head: None
-    release_git_head: str
-    repository: str
-
-
-class Params(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    extract_flat: bool
-    process: bool
-
-
-class YtDlapi(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    timestamp: AwareDatetime
-    url: str
-    params: Params
-
-
-class ChannelReleasesModel(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: str
-    channel: str
-    channel_id: str
-    title: str
-    availability: None
-    channel_follower_count: int
-    description: str
-    tags: list[None]
-    thumbnails: list[Thumbnail]
-    uploader_id: str
-    uploader_url: str
-    modified_date: None
-    view_count: None
-    playlist_count: int
-    uploader: str
-    channel_url: str
-    field_type: str = Field(..., alias="_type")
-    entries: list[Entry]
-    extractor_key: str
-    extractor: str
-    webpage_url: str
-    original_url: str
-    webpage_url_basename: str
-    webpage_url_domain: str
-    release_year: None
-    epoch: int
-    field_version: FieldVersion = Field(..., alias="_version")
-    yt_dlapi: YtDlapi | None = None
+def model_validate_json(data: str | bytes | object, log_id: str) -> ChannelReleasesModel:
+    """Read a downloaded file into ChannelReleasesModel."""
+    return load.model_validate_json(StrictModel, OptionalModel, data, log_id)

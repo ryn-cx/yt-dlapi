@@ -1,62 +1,39 @@
-# ruff: noqa: D100, D101, D102, TC001, TC002, TC003
-from good_ass_pydantic_integrator import GAPIBaseModel
-from pydantic import AwareDatetime, ConfigDict, Field
+"""PlaylistModel, strict to a type checker, all-optional at runtime.
+
+A type checker reads the strict model, so every field carries the type and
+the requiredness the schema recorded. At runtime the all-optional copy is imported
+instead, so a response that has drifted still parses and a field the data is
+missing is None despite what its type hint says.
+"""
+
+from typing import TYPE_CHECKING
+
+from good_ass_pydantic_integrator import load
+
+from .optional_models import PlaylistModel as OptionalModel
+from .strict_models import PlaylistModel as StrictModel
+
+if TYPE_CHECKING:
+    from .strict_models import (
+        FieldVersion,
+        PlaylistModel,
+        Thumbnail,
+    )
+else:
+    from .optional_models import (
+        FieldVersion,
+        PlaylistModel,
+        Thumbnail,
+    )
+
+__all__ = [
+    "FieldVersion",
+    "PlaylistModel",
+    "Thumbnail",
+    "model_validate_json",
+]
 
 
-class Thumbnail(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    url: str
-    height: int
-    width: int
-
-
-class FieldVersion(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    version: str
-    current_git_head: None
-    release_git_head: str
-    repository: str
-
-
-class Params(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    extract_flat: bool
-    process: bool
-
-
-class YtDlapi(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    timestamp: AwareDatetime
-    url: str
-    params: Params
-
-
-class PlaylistModel(GAPIBaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: str
-    title: str
-    availability: None
-    channel_follower_count: None
-    description: str
-    tags: list[None]
-    thumbnails: list[Thumbnail]
-    modified_date: str
-    view_count: int
-    playlist_count: int
-    channel: str
-    channel_id: str
-    uploader_id: str
-    uploader: str
-    channel_url: str
-    uploader_url: str
-    field_type: str = Field(..., alias="_type")
-    entries: str
-    extractor_key: str
-    extractor: str
-    webpage_url: str
-    original_url: str
-    webpage_url_basename: str
-    webpage_url_domain: str
-    epoch: int
-    field_version: FieldVersion = Field(..., alias="_version")
-    yt_dlapi: YtDlapi | None = None
+def model_validate_json(data: str | bytes | object, log_id: str) -> PlaylistModel:
+    """Read a downloaded file into PlaylistModel."""
+    return load.model_validate_json(StrictModel, OptionalModel, data, log_id)

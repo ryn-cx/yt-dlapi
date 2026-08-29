@@ -5,26 +5,61 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.utils import download_and_save, parse_json
+from tests.utils import RecordedEndpoint
+from yt_dlapi.exceptions import VideoNotFoundError
+from yt_dlapi.video.models import VideoModel
 
 if TYPE_CHECKING:
     from yt_dlapi import YTDLAPI
-    from yt_dlapi.video import Video
 
-VIDEO_ID = "jNQXAC9IVRw"
-"""video id of me at the zoo."""
-
-
-@pytest.fixture(scope="session")
-def endpoint(client: YTDLAPI) -> Video:
-    return client.video
+VIDEO_IDS = [
+    # https://www.youtube.com/watch?v=jNQXAC9IVRw
+    pytest.param("jNQXAC9IVRw", id="me at the zoo - the first video on youtube"),
+]
 
 
-class TestVideo:
-    def test_download(self, endpoint: Video) -> None:
-        download_and_save(endpoint, VIDEO_ID, lambda: endpoint.download(VIDEO_ID))
+class VideoTest(RecordedEndpoint):
+    MODEL = VideoModel
+    IGNORED = (
+        "VideoModel.formats",
+        "VideoModel.thumbnails",
+        "VideoModel.thumbnail",
+        "VideoModel.automatic_captions",
+        "VideoModel.subtitles",
+        "VideoModel.heatmap",
+        "VideoModel.epoch",
+        "VideoModel.field_version",
+    )
+    SAME_TYPE = (
+        "VideoModel.like_count",
+        "VideoModel.comment_count",
+        "VideoModel.channel_follower_count",
+    )
+    LESS_THAN_OR_EQUAL = ("VideoModel.view_count",)
 
-    def test_parse(self, endpoint: Video) -> None:
-        data = parse_json(endpoint, VIDEO_ID)
-        assert data is not None
-        # TODO: assert data.id == VIDEO_ID (needs live data)
+
+# TODO: Validate
+@pytest.mark.parametrize("video_id", VIDEO_IDS)
+def test_download(client: YTDLAPI, video_id: str) -> None:
+    VideoTest.download_test(video_id, lambda: client.video.download(video_id))
+
+
+# TODO: Validate
+@pytest.mark.parametrize("video_id", VIDEO_IDS)
+def test_parse(client: YTDLAPI, video_id: str) -> None:
+    data = client.video.load(VideoTest.recorded_content(video_id))
+    assert data.id == video_id
+    assert data.title == "Me at the zoo"
+
+
+# TODO: Validate
+@pytest.mark.parametrize(
+    "video_id",
+    [pytest.param("aaaaaaaaaaa", id="video that does not exist")],
+)
+def test_download_invalid(client: YTDLAPI, video_id: str) -> None:
+    VideoTest.error_test(
+        video_id,
+        lambda: client.video.download(video_id),
+        VideoNotFoundError,
+    )

@@ -5,26 +5,63 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.utils import download_and_save, parse_json
+from tests.utils import RecordedEndpoint
+from yt_dlapi.exceptions import PlaylistNotFoundError
+from yt_dlapi.playlist.models import PlaylistModel
 
 if TYPE_CHECKING:
     from yt_dlapi import YTDLAPI
-    from yt_dlapi.playlist import Playlist
 
-PLAYLIST_ID = "PLuhl9TnQPDCnWIhy_KSbtFwXVQnNvgfSh"
-"""playlist_id for Jawed's playlist."""
+PLAYLIST_IDS = [
+    # https://www.youtube.com/playlist?list=PLuhl9TnQPDCnWIhy_KSbtFwXVQnNvgfSh
+    pytest.param(
+        "PLuhl9TnQPDCnWIhy_KSbtFwXVQnNvgfSh",
+        id="a playlist on jawed's channel",
+    ),
+]
 
 
-@pytest.fixture(scope="session")
-def endpoint(client: YTDLAPI) -> Playlist:
-    return client.playlist
+class PlaylistTest(RecordedEndpoint):
+    MODEL = PlaylistModel
+    IGNORED = (
+        "PlaylistModel.thumbnails",
+        "PlaylistModel.epoch",
+        "PlaylistModel.field_version",
+    )
+    SAME_TYPE = ("PlaylistModel.playlist_count",)
+    LESS_THAN_OR_EQUAL = ("PlaylistModel.view_count",)
 
 
-class TestPlaylist:
-    def test_download(self, endpoint: Playlist) -> None:
-        download_and_save(endpoint, PLAYLIST_ID, lambda: endpoint.download(PLAYLIST_ID))
+# TODO: Validate
+@pytest.mark.parametrize("playlist_id", PLAYLIST_IDS)
+def test_download(client: YTDLAPI, playlist_id: str) -> None:
+    PlaylistTest.download_test(
+        playlist_id,
+        lambda: client.playlist.download(playlist_id),
+    )
 
-    def test_parse(self, endpoint: Playlist) -> None:
-        data = parse_json(endpoint, PLAYLIST_ID)
-        assert data is not None
-        # TODO: assert data.id == PLAYLIST_ID (needs live data)
+
+# TODO: Validate
+@pytest.mark.parametrize("playlist_id", PLAYLIST_IDS)
+def test_parse(client: YTDLAPI, playlist_id: str) -> None:
+    data = client.playlist.load(PlaylistTest.recorded_content(playlist_id))
+    assert data.id == playlist_id
+    assert data.title == "YouTube"
+
+
+# TODO: Validate
+@pytest.mark.parametrize(
+    "playlist_id",
+    [
+        pytest.param(
+            "PLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            id="playlist that does not exist",
+        ),
+    ],
+)
+def test_download_invalid(client: YTDLAPI, playlist_id: str) -> None:
+    PlaylistTest.error_test(
+        playlist_id,
+        lambda: client.playlist.download(playlist_id),
+        PlaylistNotFoundError,
+    )

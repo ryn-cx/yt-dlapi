@@ -5,38 +5,54 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.utils import download_and_save, parse_json
+from tests.utils import RecordedEndpoint
+from yt_dlapi.channel.models import ChannelModel
+from yt_dlapi.exceptions import ChannelNotFoundError
 
 if TYPE_CHECKING:
     from yt_dlapi import YTDLAPI
-    from yt_dlapi.channel import Channel
 
-CHANNEL_NAME = "jawed"
-"""A channel name."""
 CHANNEL_ID = "UC4QobU6STFB0P71PMvOGN5A"
-"""channel_id of the jawed channel."""
+"""The channel of jawed, who posted the first video on YouTube."""
 
-# Each case is the download method to call and the identifier to pass it.
-CASES = [
-    ("download_by_name", CHANNEL_NAME),
-    ("download_by_id", CHANNEL_ID),
+CHANNELS = [
+    pytest.param("jawed", id="jawed by handle"),
+    pytest.param(CHANNEL_ID, id="jawed by channel id"),
 ]
-IDENTIFIERS = [identifier for _, identifier in CASES]
 
 
-@pytest.fixture(scope="session")
-def endpoint(client: YTDLAPI) -> Channel:
-    return client.channel
+class ChannelTest(RecordedEndpoint):
+    MODEL = ChannelModel
+    IGNORED = (
+        "ChannelModel.thumbnails",
+        "ChannelModel.epoch",
+        "ChannelModel.field_version",
+    )
+    SAME_TYPE = ("ChannelModel.channel_follower_count",)
 
 
-class TestChannel:
-    @pytest.mark.parametrize(("method", "identifier"), CASES)
-    def test_download(self, endpoint: Channel, method: str, identifier: str) -> None:
-        download = getattr(endpoint, method)
-        download_and_save(endpoint, identifier, lambda: download(identifier))
+# TODO: Validate
+@pytest.mark.parametrize("channel", CHANNELS)
+def test_download(client: YTDLAPI, channel: str) -> None:
+    ChannelTest.download_test(channel, lambda: client.channel.download(channel))
 
-    @pytest.mark.parametrize("identifier", IDENTIFIERS)
-    def test_parse(self, endpoint: Channel, identifier: str) -> None:
-        data = parse_json(endpoint, identifier)
-        assert data is not None
-        # TODO: assert expected value (needs live data)
+
+# TODO: Validate
+@pytest.mark.parametrize("channel", CHANNELS)
+def test_parse(client: YTDLAPI, channel: str) -> None:
+    data = client.channel.load(ChannelTest.recorded_content(channel))
+    assert data.channel_id == CHANNEL_ID
+    assert data.uploader_id == "@jawed"
+
+
+# TODO: Validate
+@pytest.mark.parametrize(
+    "channel",
+    [pytest.param("UCaaaaaaaaaaaaaaaaaaaaaa", id="channel that does not exist")],
+)
+def test_download_invalid(client: YTDLAPI, channel: str) -> None:
+    ChannelTest.error_test(
+        channel,
+        lambda: client.channel.download(channel),
+        ChannelNotFoundError,
+    )

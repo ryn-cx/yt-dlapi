@@ -1,78 +1,45 @@
-from good_ass_pydantic_integrator import GAPIBaseModel
-from pydantic import AwareDatetime, ConfigDict, Field
+"""ChannelPlaylistsModel, strict to a type checker, all-optional at runtime.
 
-class Thumbnail(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    url: str
-    height: int | None = None
-    width: int | None = None
-    preference: int | None = None
-    id: str
-    resolution: str | None = None
+A type checker reads the strict model, so every field carries the type and
+the requiredness the schema recorded. At runtime the all-optional copy is imported
+instead, so a response that has drifted still parses and a field the data is
+missing is None despite what its type hint says.
+"""
 
-class Thumbnail1(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    url: str
-    height: int
-    width: int
+from typing import TYPE_CHECKING
 
-class Entry(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    title: str
-    thumbnails: list[Thumbnail1]
-    duration: None
-    timestamp: None
-    ie_key: str
-    id: str
-    field_type: str = Field(..., alias='_type')
-    url: str
-    field__x_forwarded_for_ip: None = Field(..., alias='__x_forwarded_for_ip')
+from good_ass_pydantic_integrator import load
 
-class FieldVersion(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    version: str
-    current_git_head: None
-    release_git_head: str
-    repository: str
+from .optional_models import ChannelPlaylistsModel as OptionalModel
+from .strict_models import ChannelPlaylistsModel as StrictModel
 
-class Params(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    extract_flat: bool
-    process: bool
+if TYPE_CHECKING:
+    from .strict_models import (
+        ChannelPlaylistsModel,
+        Entry,
+        FieldVersion,
+        Thumbnail,
+        Thumbnail1,
+    )
+else:
+    from .optional_models import (
+        ChannelPlaylistsModel,
+        Entry,
+        FieldVersion,
+        Thumbnail,
+        Thumbnail1,
+    )
 
-class YtDlapi(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    timestamp: AwareDatetime
-    url: str
-    params: Params
+__all__ = [
+    "ChannelPlaylistsModel",
+    "Entry",
+    "FieldVersion",
+    "Thumbnail",
+    "Thumbnail1",
+    "model_validate_json",
+]
 
-class ChannelPlaylistsModel(GAPIBaseModel):
-    model_config = ConfigDict(extra='forbid')
-    id: str
-    channel: str
-    channel_id: str
-    title: str
-    availability: None
-    channel_follower_count: int
-    description: str
-    tags: list[str]
-    thumbnails: list[Thumbnail]
-    uploader_id: str
-    uploader_url: str
-    modified_date: None
-    view_count: None
-    playlist_count: int
-    uploader: str
-    channel_url: str
-    field_type: str = Field(..., alias='_type')
-    entries: list[Entry]
-    extractor_key: str
-    extractor: str
-    webpage_url: str
-    original_url: str
-    webpage_url_basename: str
-    webpage_url_domain: str
-    release_year: None
-    epoch: int
-    field_version: FieldVersion = Field(..., alias='_version')
-    yt_dlapi: YtDlapi | None = None
+
+def model_validate_json(data: str | bytes | object, log_id: str) -> ChannelPlaylistsModel:
+    """Read a downloaded file into ChannelPlaylistsModel."""
+    return load.model_validate_json(StrictModel, OptionalModel, data, log_id)
