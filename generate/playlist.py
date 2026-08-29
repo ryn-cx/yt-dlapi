@@ -5,15 +5,11 @@ from __future__ import annotations
 
 import logging
 
-from good_ass_pydantic_integrator import generate_model
-
 from generate.constants import FILES_PATH, YT_DLAPI_PATH
-from generate.utils import download_if_missing
+from generate.utils import download_if_missing, load_ids, rebuild_model
 from yt_dlapi import YTDLAPI
 
-PLAYLIST_IDS = [
-    "PLuhl9TnQPDCnWIhy_KSbtFwXVQnNvgfSh",
-]
+PLAYLIST_IDS = load_ids("PlaylistModel")
 
 
 # TODO: Validate
@@ -26,7 +22,7 @@ def generate_playlist(client: YTDLAPI) -> None:
             playlist_id,
             lambda playlist_id=playlist_id: client.playlist.download(playlist_id),
         )
-    generate_model(FILES_PATH, YT_DLAPI_PATH, "PlaylistModel")
+    rebuild_model(FILES_PATH, YT_DLAPI_PATH, "PlaylistModel")
 
 
 if __name__ == "__main__":

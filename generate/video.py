@@ -5,15 +5,11 @@ from __future__ import annotations
 
 import logging
 
-from good_ass_pydantic_integrator import generate_model
-
 from generate.constants import FILES_PATH, YT_DLAPI_PATH
-from generate.utils import download_if_missing
+from generate.utils import download_if_missing, load_ids, rebuild_model
 from yt_dlapi import YTDLAPI
 
-VIDEO_IDS = [
-    "jNQXAC9IVRw",
-]
+VIDEO_IDS = load_ids("VideoModel")
 
 
 # TODO: Validate
@@ -26,7 +22,7 @@ def generate_video(client: YTDLAPI) -> None:
             video_id,
             lambda video_id=video_id: client.video.download(video_id),
         )
-    generate_model(FILES_PATH, YT_DLAPI_PATH, "VideoModel")
+    rebuild_model(FILES_PATH, YT_DLAPI_PATH, "VideoModel")
 
 
 if __name__ == "__main__":

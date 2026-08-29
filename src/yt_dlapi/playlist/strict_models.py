@@ -1,20 +1,24 @@
 from typing import Self
 from pydantic import ModelWrapValidatorHandler, PrivateAttr, model_validator
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 from typing import Any
 
 class Thumbnail(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     url: str
     height: int
     width: int
 
 class FieldVersion(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     version: str
     current_git_head: None
     release_git_head: str
     repository: str
 
 class PlaylistModel(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     id: str
     title: str
     availability: None

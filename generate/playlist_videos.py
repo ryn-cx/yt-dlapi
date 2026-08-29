@@ -5,16 +5,11 @@ from __future__ import annotations
 
 import logging
 
-from good_ass_pydantic_integrator import generate_model
-
 from generate.constants import FILES_PATH, YT_DLAPI_PATH
-from generate.utils import download_if_missing
+from generate.utils import download_if_missing, load_ids, rebuild_model
 from yt_dlapi import YTDLAPI
 
-PLAYLIST_IDS = [
-    "PLuhl9TnQPDCnWIhy_KSbtFwXVQnNvgfSh",
-    "UU4QobU6STFB0P71PMvOGN5A",
-]
+PLAYLIST_IDS = load_ids("PlaylistVideosModel")
 """A playlist on jawed's channel, and everything jawed posted."""
 
 
@@ -30,7 +25,7 @@ def generate_playlist_videos(client: YTDLAPI) -> None:
                 playlist_id,
             ),
         )
-    generate_model(FILES_PATH, YT_DLAPI_PATH, "PlaylistVideosModel")
+    rebuild_model(FILES_PATH, YT_DLAPI_PATH, "PlaylistVideosModel")
 
 
 if __name__ == "__main__":

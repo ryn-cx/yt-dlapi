@@ -1,8 +1,10 @@
 from typing import Any, Self
 from pydantic import ModelWrapValidatorHandler, PrivateAttr, model_validator
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 
 class Thumbnail(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     url: str
     height: int | None = None
     width: int | None = None
@@ -10,12 +12,14 @@ class Thumbnail(BaseModel):
     preference: int | None = None
 
 class FieldVersion(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     version: str
     current_git_head: None
     release_git_head: str
     repository: str
 
 class ChannelModel(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     id: str
     channel: str
     channel_id: str

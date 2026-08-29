@@ -4,11 +4,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import Any
 
 class DownloaderOptions(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     http_chunk_size: int | None = None
 
 class Format(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     asr: int | None = None
     filesize: Any | None = None
     format_id: str | None = None
@@ -34,14 +34,14 @@ class Format(BaseModel):
     downloader_options: DownloaderOptions | None = None
 
 class Thumbnail(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     url: str | None = None
     height: int | None = None
     width: int | None = None
     preference: int | None = None
 
 class EnItem(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     ext: str | None = None
     url: str | None = None
     name: str | None = None
@@ -49,7 +49,7 @@ class EnItem(BaseModel):
     field__yt_dlp_client: str | None = Field(None, alias='__yt_dlp_client')
 
 class DeItem(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     ext: str | None = None
     url: str | None = None
     name: str | None = None
@@ -57,30 +57,30 @@ class DeItem(BaseModel):
     field__yt_dlp_client: str | None = Field(None, alias='__yt_dlp_client')
 
 class Subtitles(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     en: list[EnItem] | None = None
     de: list[DeItem] | None = None
 
 class Chapter(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     start_time: float | None = None
     title: str | None = None
 
 class HeatmapItem(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     start_time: float | None = None
     end_time: float | None = None
     value: float | None = None
 
 class FieldVersion(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     version: str | None = None
     current_git_head: Any | None = None
     release_git_head: str | None = None
     repository: str | None = None
 
 class VideoModel(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     id: str | None = None
     title: str | None = None
     formats: list[Format] | None = None

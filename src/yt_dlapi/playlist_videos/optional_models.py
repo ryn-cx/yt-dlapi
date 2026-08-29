@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import Any
 
 class Thumbnail(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     url: str | None = None
     height: int | None = None
     width: int | None = None
@@ -12,13 +12,13 @@ class Thumbnail(BaseModel):
     resolution: str | None = None
 
 class Thumbnail1(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     url: str | None = None
     height: int | None = None
     width: int | None = None
 
 class Entry(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     title: str | None = None
     thumbnails: list[Thumbnail1] | None = None
     duration: float | None = None
@@ -30,14 +30,14 @@ class Entry(BaseModel):
     field__x_forwarded_for_ip: Any | None = Field(None, alias='__x_forwarded_for_ip')
 
 class FieldVersion(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     version: str | None = None
     current_git_head: Any | None = None
     release_git_head: str | None = None
     repository: str | None = None
 
 class PlaylistVideosModel(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     id: str | None = None
     title: str | None = None
     availability: Any | None = None

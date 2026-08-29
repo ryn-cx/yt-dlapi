@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import Any
 
 class Thumbnail(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     url: str | None = None
     height: int | None = None
     width: int | None = None
@@ -12,14 +12,14 @@ class Thumbnail(BaseModel):
     preference: int | None = None
 
 class FieldVersion(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     version: str | None = None
     current_git_head: Any | None = None
     release_git_head: str | None = None
     repository: str | None = None
 
 class ChannelModel(BaseModel):
-    model_config = ConfigDict(extra='ignore')
+    model_config = ConfigDict(extra='ignore', defer_build=True)
     id: str | None = None
     channel: str | None = None
     channel_id: str | None = None

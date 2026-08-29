@@ -1,8 +1,10 @@
 from typing import Any, Self
 from pydantic import ModelWrapValidatorHandler, PrivateAttr, model_validator
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 
 class Thumbnail(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     url: str
     height: int | None = None
     width: int | None = None
@@ -11,11 +13,13 @@ class Thumbnail(BaseModel):
     resolution: str | None = None
 
 class Thumbnail1(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     url: str
     height: int
     width: int
 
 class Entry(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     title: str
     thumbnails: list[Thumbnail1]
     duration: None
@@ -27,12 +31,14 @@ class Entry(BaseModel):
     field__x_forwarded_for_ip: None = Field(..., alias='__x_forwarded_for_ip')
 
 class FieldVersion(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     version: str
     current_git_head: None
     release_git_head: str
     repository: str
 
 class ChannelPlaylistsModel(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     id: str
     channel: str
     channel_id: str

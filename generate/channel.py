@@ -5,16 +5,11 @@ from __future__ import annotations
 
 import logging
 
-from good_ass_pydantic_integrator import generate_model
-
 from generate.constants import FILES_PATH, YT_DLAPI_PATH
-from generate.utils import download_if_missing
+from generate.utils import download_if_missing, load_ids, rebuild_model
 from yt_dlapi import YTDLAPI
 
-CHANNELS = [
-    "UC4QobU6STFB0P71PMvOGN5A",
-    "jawed",
-]
+CHANNELS = load_ids("ChannelModel")
 """jawed, who posted the first video on YouTube, by id and by handle."""
 
 
@@ -28,7 +23,7 @@ def generate_channel(client: YTDLAPI) -> None:
             channel,
             lambda channel=channel: client.channel.download(channel),
         )
-    generate_model(FILES_PATH, YT_DLAPI_PATH, "ChannelModel")
+    rebuild_model(FILES_PATH, YT_DLAPI_PATH, "ChannelModel")
 
 
 if __name__ == "__main__":

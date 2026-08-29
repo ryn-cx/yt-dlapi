@@ -1,12 +1,15 @@
 from typing import Self
 from pydantic import ModelWrapValidatorHandler, PrivateAttr, model_validator
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 from typing import Any
 
 class DownloaderOptions(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     http_chunk_size: int
 
 class Format(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     asr: int
     filesize: None
     format_id: str
@@ -32,12 +35,14 @@ class Format(BaseModel):
     downloader_options: DownloaderOptions
 
 class Thumbnail(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     url: str
     height: int | None = None
     width: int | None = None
     preference: int
 
 class EnItem(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     ext: str
     url: str
     name: str
@@ -45,6 +50,7 @@ class EnItem(BaseModel):
     field__yt_dlp_client: str = Field(..., alias='__yt_dlp_client')
 
 class DeItem(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     ext: str
     url: str
     name: str
@@ -52,25 +58,30 @@ class DeItem(BaseModel):
     field__yt_dlp_client: str = Field(..., alias='__yt_dlp_client')
 
 class Subtitles(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     en: list[EnItem]
     de: list[DeItem]
 
 class Chapter(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     start_time: float
     title: str
 
 class HeatmapItem(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     start_time: float
     end_time: float
     value: float
 
 class FieldVersion(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     version: str
     current_git_head: None
     release_git_head: str
     repository: str
 
 class VideoModel(BaseModel):
+    model_config = ConfigDict(defer_build=True)
     id: str
     title: str
     formats: list[Format]
