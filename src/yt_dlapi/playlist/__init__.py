@@ -20,7 +20,7 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class Playlist(BaseEndpoint):
-    """Manage the playlist file.
+    """Contains the playlist.
 
     The videos on the playlist are `client.playlist_videos`, which is a second
     download because listing them costs more than reading the page does.
@@ -30,7 +30,7 @@ class Playlist(BaseEndpoint):
 
     # TODO: Validate
     def __call__(self, playlist_id: str) -> PlaylistModel:
-        """Look the playlist up and return the model it is read into."""
+        """Download and parse the playlist file."""
         log_id = self.get_log_id(self.__call__, locals())
         return self.load(self.download(playlist_id), log_id)
 
@@ -53,5 +53,5 @@ class Playlist(BaseEndpoint):
 
     # TODO: Validate
     def load(self, data: str, log_id: str = "") -> PlaylistModel:
-        """Read a downloaded playlist file into its model."""
+        """Load a playlist file into its model."""
         return model_validate_json(data, log_id or self.default_log_id)

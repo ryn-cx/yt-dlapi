@@ -20,7 +20,7 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class PlaylistVideos(BaseEndpoint):
-    """Manage the playlist videos file.
+    """Contains the playlist videos.
 
     Each video is listed rather than downloaded, so a row carries what is
     needed to show it and to go and get the rest with `client.video`.
@@ -30,7 +30,7 @@ class PlaylistVideos(BaseEndpoint):
 
     # TODO: Validate
     def __call__(self, playlist_id: str) -> PlaylistVideosModel:
-        """Look the playlist videos up and return the model they are read into."""
+        """Download and parse the playlist videos file."""
         log_id = self.get_log_id(self.__call__, locals())
         return self.load(self.download(playlist_id), log_id)
 
@@ -64,5 +64,5 @@ class PlaylistVideos(BaseEndpoint):
 
     # TODO: Validate
     def load(self, data: str, log_id: str = "") -> PlaylistVideosModel:
-        """Read a downloaded playlist videos file into its model."""
+        """Load a playlist videos file into its model."""
         return model_validate_json(data, log_id or self.default_log_id)

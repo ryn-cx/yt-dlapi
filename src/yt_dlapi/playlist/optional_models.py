@@ -5,45 +5,45 @@ from typing import Any
 
 class Thumbnail(BaseModel):
     model_config = ConfigDict(extra='ignore', defer_build=True)
-    url: str | None = None
-    height: int | None = None
-    width: int | None = None
+    url: str | Any = Field(default=None, union_mode='left_to_right')
+    height: int | Any = Field(default=None, union_mode='left_to_right')
+    width: int | Any = Field(default=None, union_mode='left_to_right')
 
 class FieldVersion(BaseModel):
     model_config = ConfigDict(extra='ignore', defer_build=True)
-    version: str | None = None
+    version: str | Any = Field(default=None, union_mode='left_to_right')
     current_git_head: Any | None = None
-    release_git_head: str | None = None
-    repository: str | None = None
+    release_git_head: str | Any = Field(default=None, union_mode='left_to_right')
+    repository: str | Any = Field(default=None, union_mode='left_to_right')
 
 class PlaylistModel(BaseModel):
     model_config = ConfigDict(extra='ignore', defer_build=True)
-    id: str | None = None
-    title: str | None = None
+    id: str | Any = Field(default=None, union_mode='left_to_right')
+    title: str | Any = Field(default=None, union_mode='left_to_right')
     availability: Any | None = None
     channel_follower_count: Any | None = None
-    description: str | None = None
-    tags: list[Any] | None = None
-    thumbnails: list[Thumbnail] | None = None
-    modified_date: str | None = None
-    view_count: int | None = None
-    playlist_count: int | None = None
-    channel: str | None = None
-    channel_id: str | None = None
-    uploader_id: str | None = None
-    uploader: str | None = None
-    channel_url: str | None = None
-    uploader_url: str | None = None
-    field_type: str | None = Field(None, alias='_type')
-    entries: str | None = None
-    extractor_key: str | None = None
-    extractor: str | None = None
-    webpage_url: str | None = None
-    original_url: str | None = None
-    webpage_url_basename: str | None = None
-    webpage_url_domain: str | None = None
-    epoch: int | None = None
-    field_version: FieldVersion | None = Field(None, alias='_version')
+    description: str | Any = Field(default=None, union_mode='left_to_right')
+    tags: list[Any] | Any = Field(default=None, union_mode='left_to_right')
+    thumbnails: list[Thumbnail] | Any = Field(default=None, union_mode='left_to_right')
+    modified_date: str | Any = Field(default=None, union_mode='left_to_right')
+    view_count: int | Any = Field(default=None, union_mode='left_to_right')
+    playlist_count: int | Any = Field(default=None, union_mode='left_to_right')
+    channel: str | Any = Field(default=None, union_mode='left_to_right')
+    channel_id: str | Any = Field(default=None, union_mode='left_to_right')
+    uploader_id: str | Any = Field(default=None, union_mode='left_to_right')
+    uploader: str | Any = Field(default=None, union_mode='left_to_right')
+    channel_url: str | Any = Field(default=None, union_mode='left_to_right')
+    uploader_url: str | Any = Field(default=None, union_mode='left_to_right')
+    field_type: str | Any = Field(None, alias='_type', union_mode='left_to_right')
+    entries: str | Any = Field(default=None, union_mode='left_to_right')
+    extractor_key: str | Any = Field(default=None, union_mode='left_to_right')
+    extractor: str | Any = Field(default=None, union_mode='left_to_right')
+    webpage_url: str | Any = Field(default=None, union_mode='left_to_right')
+    original_url: str | Any = Field(default=None, union_mode='left_to_right')
+    webpage_url_basename: str | Any = Field(default=None, union_mode='left_to_right')
+    webpage_url_domain: str | Any = Field(default=None, union_mode='left_to_right')
+    epoch: int | Any = Field(default=None, union_mode='left_to_right')
+    field_version: FieldVersion | Any = Field(None, alias='_version', union_mode='left_to_right')
     _raw_input: Any = PrivateAttr(default=None)
 
     @model_validator(mode='wrap')

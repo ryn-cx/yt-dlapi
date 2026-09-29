@@ -14,7 +14,7 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class ChannelReleases(BaseChannel[ChannelReleasesModel]):
-    """Manage the channel releases file.
+    """Contains the channel releases.
 
     A release is an album or a single, which YouTube keeps as a playlist, so
     `client.playlist_videos` lists the tracks on one.

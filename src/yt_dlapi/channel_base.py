@@ -45,7 +45,7 @@ class BaseChannel[T: BaseModel](BaseEndpoint):
 
     # TODO: Validate
     def __call__(self, channel: str) -> T:
-        """Look the channel up and return the model it is read into."""
+        """Download and parse the channel file."""
         log_id = self.get_log_id(self.__call__, locals())
         return self.load(self.download(channel), log_id)
 
@@ -86,5 +86,5 @@ class BaseChannel[T: BaseModel](BaseEndpoint):
 
     # TODO: Validate
     def load(self, data: str, log_id: str = "") -> T:
-        """Read a downloaded channel file into its model."""
+        """Load a channel file into its model."""
         return type(self).LOAD(data, log_id or self.default_log_id)

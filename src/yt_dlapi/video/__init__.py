@@ -20,14 +20,14 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class Video(BaseEndpoint):
-    """Manage the video file.
+    """Contains the video.
 
     Source: https://www.youtube.com/watch?v={video_id}
     """
 
     # TODO: Validate
     def __call__(self, video_id: str) -> VideoModel:
-        """Look the video up and return the model it is read into."""
+        """Download and parse the video file."""
         log_id = self.get_log_id(self.__call__, locals())
         return self.load(self.download(video_id), log_id)
 
@@ -50,5 +50,5 @@ class Video(BaseEndpoint):
 
     # TODO: Validate
     def load(self, data: str, log_id: str = "") -> VideoModel:
-        """Read a downloaded video file into its model."""
+        """Load a video file into its model."""
         return model_validate_json(data, log_id or self.default_log_id)

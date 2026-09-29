@@ -14,7 +14,7 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class ChannelPlaylists(BaseChannel[ChannelPlaylistsModel]):
-    """Manage the channel playlists file.
+    """Contains the channel playlists.
 
     A channel that made no playlists answers with a tab listing nothing, which
     is a download like any other rather than an error.

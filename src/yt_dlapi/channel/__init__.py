@@ -14,7 +14,7 @@ logger.addHandler(NullHandler())
 
 # TODO: Validate
 class Channel(BaseChannel[ChannelModel]):
-    """Manage the channel file.
+    """Contains the channel.
 
     Source: https://www.youtube.com/@{handle}
     """

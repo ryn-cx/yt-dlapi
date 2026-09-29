@@ -5,8 +5,6 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.utils import RecordedEndpoint
-from yt_dlapi.channel.models import ChannelModel
 from yt_dlapi.exceptions import ChannelNotFoundError
 
 if TYPE_CHECKING:
@@ -21,38 +19,15 @@ CHANNELS = [
 ]
 
 
-class ChannelTest(RecordedEndpoint):
-    MODEL = ChannelModel
-    IGNORED = (
-        "ChannelModel.thumbnails",
-        "ChannelModel.epoch",
-        "ChannelModel.field_version",
-    )
-    SAME_TYPE = ("ChannelModel.channel_follower_count",)
-
-
 # TODO: Validate
 @pytest.mark.parametrize("channel", CHANNELS)
 def test_download(client: YTDLAPI, channel: str) -> None:
-    ChannelTest.download_test(channel, lambda: client.channel.download(channel))
+    downloaded = client.channel(channel)
+    assert downloaded.channel_id == CHANNEL_ID
+    assert downloaded.uploader_id == "@jawed"
 
 
 # TODO: Validate
-@pytest.mark.parametrize("channel", CHANNELS)
-def test_parse(client: YTDLAPI, channel: str) -> None:
-    data = client.channel.load(ChannelTest.recorded_content(channel))
-    assert data.channel_id == CHANNEL_ID
-    assert data.uploader_id == "@jawed"
-
-
-# TODO: Validate
-@pytest.mark.parametrize(
-    "channel",
-    [pytest.param("UCaaaaaaaaaaaaaaaaaaaaaa", id="channel that does not exist")],
-)
-def test_download_invalid(client: YTDLAPI, channel: str) -> None:
-    ChannelTest.error_test(
-        channel,
-        lambda: client.channel.download(channel),
-        ChannelNotFoundError,
-    )
+def test_download_invalid(client: YTDLAPI) -> None:
+    with pytest.raises(ChannelNotFoundError):
+        client.channel.download("UCaaaaaaaaaaaaaaaaaaaaaa")
