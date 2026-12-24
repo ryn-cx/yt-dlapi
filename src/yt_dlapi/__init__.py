@@ -31,13 +31,24 @@ class YTDLAPI:
     """YouTube API wrapper, built on yt-dlp."""
 
     # TODO: Validate
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        proxy: str | None = None,
+        skip_player_js: bool = False,
+    ) -> None:
         """Initializes the YTDLAPI client.
 
         The client holds one attribute per endpoint, so `client.video(id)` looks
         a video up and `client.video.download(id)` and `client.video.load(data)`
         are the halves of it.
         """
+        # yt-dlp sends every request through this proxy URL when one is given.
+        self.proxy = proxy
+        # The YouTube player JavaScript is about 3 MB, or about 1 MB compressed.
+        # yt-dlp only needs it to read the URLs of a video's formats, so a client
+        # that does not use the formats can skip it.
+        self.skip_player_js = skip_player_js
         self.channel = Channel(self)
         self.channel_playlists = ChannelPlaylists(self)
         self.channel_releases = ChannelReleases(self)
@@ -78,7 +89,12 @@ class YTDLAPI:
         start = monotonic()
         try:
             # YoutubeDL edits the options it is given, so it gets a fresh dict.
-            with YoutubeDL({"extract_flat": extract_flat}) as ytdl:
+            ytdl_options: dict[str, object] = {"extract_flat": extract_flat}
+            if self.proxy is not None:
+                ytdl_options["proxy"] = self.proxy
+            if self.skip_player_js:
+                ytdl_options["extractor_args"] = {"youtube": {"player_skip": ["js"]}}
+            with YoutubeDL(ytdl_options) as ytdl:
                 extracted = ytdl.extract_info(url, download=False, process=process)
                 sanitized = ytdl.sanitize_info(extracted)
         except DownloadError as err:
